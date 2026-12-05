@@ -1,0 +1,55 @@
+# Why each Dependabot ignore in dependabot.yml exists, and when it can go.
+# Checked daily by git-mgr (see its README, "Dependency holds").
+holds:
+  - id: eslint-10
+    ignores: eslint
+    update_type: semver-major
+    branches: auto
+    reason: >-
+      eslint-plugin-react (7.37.x) only supports eslint up to ^9.7, so a
+      major bump to eslint 10 fails npm ci with an ERESOLVE peer conflict.
+    refs: [55, 60, 65]
+    clear_when:
+      peer_supports: { package: eslint-plugin-react, peer: eslint }
+    prerequisites:
+      - { package: eslint-plugin-react, at_least: from_condition }
+    action: |
+      Lift together with the @eslint/js hold (eslint-js-10): @eslint/js
+      majors track eslint majors. Also confirm eslint-plugin-react-hooks and
+      @typescript-eslint/* accept eslint 10, then run npm run lint.
+
+  - id: eslint-js-10
+    ignores: "@eslint/js"
+    update_type: semver-major
+    branches: auto
+    reason: >-
+      @eslint/js 10 peer-requires eslint 10, which is held back by
+      eslint-10 (eslint-plugin-react does not support eslint 10).
+    refs: [55, 60]
+    clear_when:
+      peer_supports: { package: eslint-plugin-react, peer: eslint }
+    prerequisites:
+      - { package: eslint-plugin-react, at_least: from_condition }
+    action: |
+      Lift together with eslint-10 and bump eslint and @eslint/js to 10 in
+      the same change.
+
+  - id: typescript-7
+    ignores: typescript
+    update_type: semver-major
+    branches: auto
+    reason: >-
+      @typescript-eslint/eslint-plugin and @typescript-eslint/parser (8.x)
+      only support typescript <6.1.0, so a major bump to typescript 7 fails
+      npm ci with an ERESOLVE peer conflict.
+    refs: [67]
+    clear_when:
+      peer_supports: { package: "@typescript-eslint/eslint-plugin", peer: typescript }
+    prerequisites:
+      - { package: "@typescript-eslint/eslint-plugin", at_least: from_condition }
+      - { package: "@typescript-eslint/parser", at_least: from_condition }
+    action: |
+      Check that @typescript-eslint/parser's typescript peer range also
+      accepts 7 (it moves in lockstep with the plugin), and that
+      @typescript-eslint/typescript-estree is covered by the bump. Then run
+      npm run build, npm run lint and npm run test:run.
