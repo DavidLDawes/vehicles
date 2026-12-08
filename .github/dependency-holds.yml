@@ -53,3 +53,47 @@ holds:
       accepts 7 (it moves in lockstep with the plugin), and that
       @typescript-eslint/typescript-estree is covered by the bump. Then run
       npm run build, npm run lint and npm run test:run.
+
+  # The next two hold package.json overrides, not Dependabot ignores: their
+  # caret ranges cap the major, so git-mgr counts them as holds too.
+  - id: glob-override-14
+    ignores: glob
+    update_type: semver-major
+    branches: auto
+    reason: >-
+      Security floor for Dependabot alert 109 (glob <=14.0.5 drops absolute
+      ignore patterns when the root path contains braces). jest 30.5.2
+      (@jest/reporters, jest-config, jest-runtime) asks for glob ^13.0.6,
+      which has no patched release, so package.json overrides every glob to
+      ^14.0.8. The caret caps glob below 15.
+    clear_when:
+      version_after: { package: "@jest/reporters", version: 30.5.2 }
+    action: |
+      When a newer jest depends on glob >=14.0.6 (check @jest/reporters,
+      jest-config and jest-runtime), drop the glob override from
+      package.json. Otherwise raise it to the newest glob major that the
+      jest packages still work with. Regenerate the lockfile with
+      npx -y npm@10 install, then run npm run test:run and
+      npx jest --coverage (coverage goes through test-exclude, which also
+      uses glob).
+
+  - id: minimatch-override-11
+    ignores: minimatch
+    update_type: semver-major
+    branches: auto
+    reason: >-
+      Security floor for Dependabot alerts 104 and 107 (minimatch 11.0.0 to
+      11.0.7). The override sets minimatch ^11.0.11 under glob,
+      @typescript-eslint/typescript-estree and test-exclude. test-exclude
+      7.0.2, via babel-plugin-istanbul 8.0.0, asks for minimatch ^9, and
+      test-exclude 8.0.0 for ^10.2.2. Both are in the vulnerable range.
+      The caret caps minimatch below 12.
+    clear_when:
+      version_after: { package: test-exclude, version: 8.0.0 }
+    action: |
+      Drop the test-exclude entry once babel-plugin-istanbul pulls a
+      test-exclude that depends on minimatch >=11.0.8. glob 14.0.8 and
+      typescript-estree already resolve to a patched 11.x on their own, so
+      their entries are only floors: remove them along with the glob
+      override (glob-override-14) or when a minimatch 12 is wanted. Then
+      check with npm ls minimatch --all and npm audit.
