@@ -65,7 +65,6 @@
       "minimatch": "^11.0.11"
     },
     "inflight": "npm:@types/inflight@^1.0.0",
-    "rimraf": "^5.0.0",
     "jsdom": "^26.1.0",
     "js-yaml": "^4.3.2",
     "@typescript-eslint/typescript-estree": {
