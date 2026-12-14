@@ -99,3 +99,44 @@ holds:
       their entries are only floors: remove them along with the glob
       override (glob-override-14) or when a minimatch 12 is wanted. Then
       check with npm ls minimatch --all and npm audit.
+
+  - id: jsdom-override-26
+    ignores: jsdom
+    update_type: semver-major
+    branches: auto
+    reason: >-
+      Security floor from the jest 29 days (jest-environment-jsdom 29 pulled
+      jsdom 20). jest-environment-jsdom 30.5.2 now asks for jsdom ^26.1.0
+      itself, so the override only pins the same range, but its caret caps
+      jsdom below 27 even if a newer jest-environment-jsdom allows more.
+    clear_when:
+      version_after: { package: jest-environment-jsdom, version: 30.5.2 }
+    action: |
+      Check the new jest-environment-jsdom's jsdom range (npm view
+      jest-environment-jsdom dependencies.jsdom). If it no longer matches
+      ^26, drop the jsdom override from package.json; it has not been a
+      floor since jest 30. Regenerate the lockfile with
+      npx -y npm@10 install, then run npm run test:run.
+
+  - id: js-yaml-override-4
+    ignores: js-yaml
+    update_type: semver-major
+    branches: auto
+    reason: >-
+      Security floor for Dependabot alerts 79-82, 93 and 94 (js-yaml
+      3.x <3.15.1 and 4.x <4.3.2, CPU exhaustion). The two consumers are
+      @eslint/eslintrc (locked at 3.3.1, asks ^4.1.0) and
+      @istanbuljs/load-nyc-config 1.1.0 (via babel-plugin-istanbul, asks
+      ^3.13.1, unmaintained since 2022). package.json overrides every
+      js-yaml to ^4.3.2, which caps it below 5.
+    clear_when:
+      version_after: { package: "@eslint/eslintrc", version: 3.3.7 }
+    action: |
+      @eslint/eslintrc 3.3.7 already asks for js-yaml ^4.3.2, and js-yaml
+      3.15.1+ patches the 3.x line, so once eslintrc is bumped the override
+      could be dropped, at the cost of a nested js-yaml 3.15.x under
+      load-nyc-config. If a newer eslintrc moves to js-yaml 5, either drop
+      the override that way or rewrite it as a floor on old versions only
+      (e.g. "js-yaml@<4.3.2": "^4.3.2"), so it no longer caps new majors.
+      Regenerate the lockfile with npx -y npm@10 install, then run
+      npm run lint, npm run test:run and npm audit.
