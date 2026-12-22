@@ -71,7 +71,7 @@ async function importSmallCraft(smallCraftList) {
 
       request.onerror = () => {
         errorCount++;
-        console.error(`Failed to import "${craft.name}":`, request.error?.message);
+        console.error('Failed to import "%s":', craft.name, request.error?.message);
       };
     });
 
