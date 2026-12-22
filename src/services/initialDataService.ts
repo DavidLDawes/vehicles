@@ -47,7 +47,7 @@ export async function initializeDatabase(): Promise<void> {
         await saveSmallCraft(craftWithoutId as SmallCraftDesign);
         successCount++;
       } catch (error) {
-        console.error(`Failed to load "${craft.name}":`, error);
+        console.error('Failed to load "%s":', craft.name, error);
         errorCount++;
       }
     }
